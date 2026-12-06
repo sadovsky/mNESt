@@ -21,22 +21,22 @@ A prebuilt ROM is in [`rom/mnest.nes`](rom/mnest.nes).
 
 ## Results
 
-With the model currently in `model/model.npz` (576-192-10, S = 1):
+With the model in `model/model.npz` (576-192-10, S = 2):
 
 | | |
 |---|---|
-| MNIST test set, on the cartridge | **9866 / 10000 = 98.66%** |
-| Same model in the Python integer reference | 9866 / 10000, the same answer on every image |
-| Time per test image (NTSC) | about 0.46 s (27.9 frames, measured in emulation, including unpacking and display) |
-| Whole test set on a real console | about 77 minutes |
+| MNIST test set, on the cartridge | **9862 / 10000 = 98.62%** |
+| Same model in the Python integer reference | 9862 / 10000, the same answer on every image |
+| Simulated controller drawings (1,500 held-out test digits, Python reference) | 96.9% |
+| Time per test image (NTSC) | about 0.47 s (28.4 frames, measured in emulation, including unpacking and display) |
+| Whole test set on a real console | about 79 minutes |
 
-Verification status:
+Verified on three emulators (FCEUmm, Nestopia, Mesen, as libretro cores). On
+each one: all 10,000 test-set answers equal the reference, 150 drawing
+canvases give the reference's normalised image and answer, and a 7 drawn with
+scripted controller input is read as a 7.
 
-- FCEUmm: all 10,000 test images, drawing checks, controller-drawn digit: pass.
-- Nestopia and Mesen: pass on a short run (40 test images, 30 drawing
-  canvases, controller-drawn digit). The full 10,000-image run on these two is
-  still to be done.
-- Not yet run on a real console or flash cartridge.
+Not yet run on a real console or flash cartridge.
 
 ## The cartridge
 
@@ -60,8 +60,8 @@ multiply tables and second-layer weights, and the last holds the program.
 | Test set | Start pause/resume, A single-step while paused, Select restart, B menu |
 | Draw | D-pad move, A draw, B erase, Select clear, Start menu |
 
-On real hardware the full test set takes a little over an hour (about 0.45 s
-per image); use your emulator's fast-forward.
+On real hardware the full test set takes about 79 minutes (0.47 s per image);
+use your emulator's fast-forward.
 
 ## How it works without floating point
 
@@ -102,17 +102,17 @@ Python version).
 
 ## Training
 
-`make train` is the current recipe: augmented MNIST, mixed half and half with
-240,000 training digits re-rendered as "drawings" (random size, position and
-stroke weight) and pushed through the ROM's own normalisation, with a small
-convolutional network as a teacher (knowledge distillation).
+`make train` reproduces the committed model's recipe: augmented MNIST, mixed
+half and half with 240,000 training digits re-rendered as "drawings" (random
+size, position and stroke weight) and pushed through the ROM's own
+normalisation. A small convolutional network (99.6% on the test set) is
+trained first and the cartridge network also learns from its soft answers
+(knowledge distillation).
 
-The model committed here is an earlier run of the same network trained on
-augmented MNIST only, without the drawing-style data and without the teacher.
-It is the one the results above were measured with. On 1,500 simulated
-drawings made from held-out test digits it scores about 90%, noticeably below
-its test-set accuracy; the newer recipe is meant to close that gap and has not
-finished training yet.
+The drawing-style data is what makes draw mode usable: an earlier model
+trained on augmented MNIST alone scored 98.66% on the test set but only about
+90% on the simulated drawings, against 98.62% and 96.9% now. The effect of the
+teacher on its own was not measured.
 
 ## The math
 
@@ -202,7 +202,7 @@ subtractions.
 **Cost on the 6502.** Layer 1 does $`192\,n`$ additions at about 27 CPU cycles
 each; a typical digit has $`n \approx 105`$ ink pixels, so about 550,000 cycles,
 0.31 s at 1.79 MHz. Layer 2 is about 100 non-zero hidden units x 10 outputs x
-70 cycles, 0.04 s. (These two are estimates from cycle counts; the 0.46 s per
+70 cycles, 0.04 s. (These two are estimates from cycle counts; the 0.47 s per
 image above is measured and includes unpacking and drawing the image.)
 
 ## Building

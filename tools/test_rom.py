@@ -120,12 +120,16 @@ def main():
     os.makedirs(a.shots, exist_ok=True)
     model = dict(np.load(a.model))
     allok = True
+    import multiprocessing as mp
+    ctx = mp.get_context("spawn")
     for core in a.cores.split(","):
-        for name, fn in (("pad", lambda: test_pad(core, a.rom, a.shots)),
-                         ("canvas", lambda: test_canvas(core, a.rom, model, a.canvases)),
-                         ("testset", lambda: test_set(core, a.rom, model, a.images, a.shots))):
-            ok, msg = fn()
-            allok &= ok
+        # One fresh process per test: some cores keep global state between loads.
+        for name, fn, args in (("pad", test_pad, (core, a.rom, a.shots)),
+                               ("canvas", test_canvas, (core, a.rom, model, a.canvases)),
+                               ("testset", test_set, (core, a.rom, model, a.images, a.shots))):
+            with ctx.Pool(1) as pool:
+                ok, msg = pool.apply(fn, args)
+            allok &= bool(ok)
             print(f"[{'PASS' if ok else 'FAIL'}] {core:9s} {name:8s} {msg}", flush=True)
     sys.exit(0 if allok else 1)
 
