@@ -11,7 +11,7 @@ Handwritten digit recognition on the Nintendo Entertainment System.
 The network is trained on a PC. Everything else, including the image
 normalisation for drawings, happens on the NES in integer arithmetic.
 
-The idea and the name are David Baur's.
+The idea and name for this project come from David Baur.
 
 | | | |
 |---|---|---|
@@ -165,7 +165,7 @@ $`w = W\delta`$ with step $`\delta = \dfrac{1}{255 \cdot 2^{S}}`$ and a hidden
 activation clamped to $`[0, 1]`$:
 
 ```math
-a_j = \operatorname{clamp}\!\Big(\beta_j + \sum_p x_p\,w_{pj},\ 0,\ 1\Big),
+a_j = \mathrm{clamp}\!\Big(\beta_j + \sum_p x_p\,w_{pj},\ 0,\ 1\Big),
 \qquad s_j = \frac{1}{\delta}\Big(\beta_j + \sum_p x_p\,w_{pj}\Big)
 \ \Rightarrow\ h_j = \lfloor 255\,a_j \rfloor
 ```
@@ -192,8 +192,8 @@ The 20x20 result, with $`m`$ ink pixels and coordinate sums $`\Sigma_x, \Sigma_y
 is placed in the 28x28 frame at the offset that puts its centre of mass at 14:
 
 ```math
-o_x \;=\; \operatorname{clamp}\!\left(\left\lfloor \frac{29\,m - 2\,\Sigma_x}{2\,m} \right\rfloor,\ 0,\ 8\right)
-\;=\; \operatorname{round}\!\Big(14 - \frac{\Sigma_x}{m}\Big)\ \text{clamped}
+o_x \;=\; \mathrm{clamp}\!\left(\left\lfloor \frac{29\,m - 2\,\Sigma_x}{2\,m} \right\rfloor,\ 0,\ 8\right)
+\;=\; \mathrm{round}\!\Big(14 - \frac{\Sigma_x}{m}\Big)\ \text{clamped}
 ```
 
 The quotient is at most 8, so the division is a loop of up to eight
