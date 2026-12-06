@@ -234,3 +234,8 @@ make train         # retrain the network (PyTorch; a GPU helps)
 | `tools/ref.py`, `tools/make_drawn.py` | drawing normalisation reference; drawing-style training data |
 | `tools/retro.py`, `tools/test_rom.py` | headless emulator harness and tests |
 | `model/model.npz` | the trained integer weights |
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The MNIST images packed into the ROM come from
+the MNIST database (LeCun, Cortes, Burges) and are not covered by this licence.
